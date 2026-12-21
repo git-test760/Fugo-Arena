@@ -1,124 +1,58 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import {
-  Activity, ArrowRight, Bell, ChevronDown, CircleHelp, Clock3, Crown,
-  Eye, Flame, Headphones, Menu, ShieldCheck, Sparkles, Trophy, Users,
-  Wallet, X, Zap
+  Activity, ArrowDownRight, ArrowRight, Bell, CheckCircle2, ChevronDown,
+  CircleHelp, Clock3, Crown, Eye, Flame, Headphones, Menu, Search,
+  ShieldCheck, Sparkles, Trophy, Users, Wallet, X, Zap, Radio,
+  CalendarDays, CircleDollarSign, Ticket, Target, BarChart3
 } from 'lucide-react';
 
-const navItems = ['Arena Home', 'Live Arena', 'Arena Pools', 'Mega Jackpot', 'Communities'];
-
-const matches = [
-  { id: 1, comp: 'PREMIER LEAGUE', home: 'ARS', away: 'CHE', homeName: 'Arsenal', awayName: 'Chelsea', score: '2 — 1', time: "67'", state: 'LIVE', accent: 'red', pool: '₦8,450,000' },
-  { id: 2, comp: 'PREMIER LEAGUE', home: 'MCI', away: 'LIV', homeName: 'Man City', awayName: 'Liverpool', score: '— : —', time: '20:00', state: 'UPCOMING', accent: 'blue', pool: '₦4,200,000' },
-  { id: 3, comp: 'LA LIGA', home: 'RMA', away: 'BAR', homeName: 'Real Madrid', awayName: 'Barcelona', score: '— : —', time: 'Tomorrow', state: 'UPCOMING', accent: 'gold', pool: '₦6,100,000' },
+const fixtures = [
+  { id: 'ars-che', league: 'PREMIER LEAGUE', home: 'Arsenal', away: 'Chelsea', h: 'ARS', a: 'CHE', score: '2 — 1', minute: "67'", status: 'LIVE', pool: '₦8,450,000', viewers: '12,450', events: [{time:"67'",title:'GOAL — Chelsea',detail:'Chelsea pulls one back.'},{time:"52'",title:'GOAL — Arsenal',detail:'Arsenal extends the lead.'},{time:"45'",title:'Half-time',detail:'Teams return after the break.'},{time:"18'",title:'GOAL — Arsenal',detail:'The opening goal.'}] },
+  { id: 'mci-liv', league: 'PREMIER LEAGUE', home: 'Man City', away: 'Liverpool', h: 'MCI', a: 'LIV', score: '— : —', minute: '20:00', status: 'UPCOMING', pool: '₦4,200,000', viewers: '—', events: [] },
+  { id: 'rma-bar', league: 'LA LIGA', home: 'Real Madrid', away: 'Barcelona', h: 'RMA', a: 'BAR', score: '— : —', minute: 'Tomorrow', status: 'UPCOMING', pool: '₦6,100,000', viewers: '—', events: [] },
 ];
-
-const outcomes = [
-  { name: 'Arsenal victory', sub: 'Leading outcome', width: 78, tone: 'gold', state: 'IN FRONT' },
-  { name: 'Draw', sub: 'Still in contention', width: 43, tone: 'muted', state: 'CHASING' },
-  { name: 'Chelsea victory', sub: 'Still in contention', width: 22, tone: 'muted', state: 'CHASING' },
+const entries = [
+  {name:'ThunderAce', initials:'TA', pick:'Arsenal victory', stake:'₦10,000', status:'LEADING', kind:'lead'},
+  {name:'MatchKing', initials:'MK', pick:'Arsenal victory', stake:'₦5,000', status:'LEADING', kind:'lead'},
+  {name:'GoalOracle', initials:'GO', pick:'Draw', stake:'₦2,000', status:'CHASING', kind:'chase'},
+  {name:'FanKing', initials:'FK', pick:'Chelsea victory', stake:'₦5,000', status:'CHASING', kind:'chase'},
+  {name:'SuperPredictor', initials:'SP', pick:'Incorrect selection', stake:'₦2,000', status:'ELIMINATED', kind:'out'},
 ];
+const allocation = [{label:'Regular winners',value:70,amount:'₦5,915,000',tone:'gold'},{label:'Fugo Arena revenue',value:10,amount:'₦845,000',tone:'purple'},{label:'Operating expenses',value:10,amount:'₦845,000',tone:'grey'},{label:'Mega Jackpot rollover',value:10,amount:'₦845,000',tone:'green'}];
+const communities = [{name:'Arsenal Supporters',members:'18.4K members',tag:'NORTH LONDON'},{name:'Chelsea Supporters',members:'14.2K members',tag:'WEST LONDON'},{name:'Manchester City Fans',members:'11.8K members',tag:'MANCHESTER'},{name:'Liverpool Supporters',members:'16.1K members',tag:'THE KOP'}];
 
-function Brand() {
-  return <div className="brand-lockup"><div className="brand-mark">F<span>.</span></div><div><div className="brand-name">FUGO <b>ARENA</b></div><div className="brand-tag">WHERE FANS ENTER THE ARENA</div></div></div>;
+function Brand(){return <div className="brand-lockup"><div className="brand-mark">F<span>.</span></div><div><div className="brand-name">FUGO <b>ARENA</b></div><div className="brand-tag">WHERE FANS ENTER THE ARENA</div></div></div>}
+function Eyebrow({children}){return <div className="eyebrow"><i/>{children}</div>}
+function SectionTitle({kicker,title,action}){return <div className="section-heading"><div><Eyebrow>{kicker}</Eyebrow><h2>{title}</h2></div>{action}</div>}
+function Crest({code,large=false,tone=''}){return <div className={'team-crest '+(large?'large ':'')+tone}>{code}</div>}
+function MatchScore({match}){return <div className="score-board"><div className="score-team"><Crest code={match.h} large/><b>{match.home}</b></div><div className="score-center"><strong>{match.score}</strong><small>{match.status==='LIVE'?match.minute+' · SECOND HALF':match.minute}</small></div><div className="score-team"><Crest code={match.a} large/><b>{match.away}</b></div></div>}
+function App(){
+ const [page,setPage]=useState('Live Arena'),[mobileOpen,setMobileOpen]=useState(false),[showAccess,setShowAccess]=useState(false),[demoNotice,setDemoNotice]=useState(true),[selected,setSelected]=useState('ars-che'),[filter,setFilter]=useState('all'),[joined,setJoined]=useState([]),[search,setSearch]=useState('');
+ const match=fixtures.find(f=>f.id===selected)||fixtures[0];
+ const nav=['Arena Home','Live Arena','Arena Pools','Mega Jackpot','My Predictions','Communities'];
+ const filteredEntries=useMemo(()=>entries.filter(e=>filter==='all'||e.kind===filter),[filter]);
+ const go=(p)=>{setPage(p);setMobileOpen(false);window.scrollTo({top:0,behavior:'smooth'})};
+ const matchCard=(f)=><button key={f.id} className={'match-card '+(selected===f.id?'selected':'')} onClick={()=>{setSelected(f.id);go('Live Arena')}}><div className="match-meta"><span>{f.league}</span><span className={f.status==='LIVE'?'status-live':'status-upcoming'}>{f.status==='LIVE'&&<i/>}{f.status} · {f.minute}</span></div><MatchScore match={f}/><div className="match-foot"><span>PARTICIPANT POOL <b>{f.pool}</b></span><ArrowRight size={15}/></div></button>;
+ const accessModal=showAccess&&<div className="modal-backdrop" onMouseDown={e=>{if(e.target===e.currentTarget)setShowAccess(false)}}><div className="access-modal"><button className="modal-close icon-button" onClick={()=>setShowAccess(false)}><X/></button><div className="modal-symbol"><Eye/></div><Eyebrow>SPECTATOR ACCESS POLICY</Eyebrow><h2>WATCH ON<br/><em>YOUR TERMS.</em></h2><p>Your viewing access is separate from participant entries and competition pools.</p><div className="access-steps">{[['01','First visit','FREE'],['02','Second visit','FREE'],['03','Third visit','FREE + CARD VERIFICATION'],['04+','From your fourth visit','CLICK TO PAY']].map(s=><div key={s[0]}><span>{s[0]}</span><b>{s[1]}</b><strong>{s[2]}</strong></div>)}</div><div className="modal-note"><ShieldCheck/> Card verification is not payment consent. Every paid session requires your approval after the price is shown.</div><button className="gold-button full-button" onClick={()=>setShowAccess(false)}>Got it</button></div></div>;
+ return <div className="app-shell">
+  <header className="topbar"><button className="mobile-menu icon-button" onClick={()=>setMobileOpen(!mobileOpen)} aria-label="Toggle navigation">{mobileOpen?<X/>:<Menu/>}</button><button className="brand-button" onClick={()=>go('Arena Home')}><Brand/></button><nav className="desktop-nav">{nav.map(n=><button key={n} className={'nav-link '+(page===n?'active':'')} onClick={()=>go(n)}>{n}</button>)}</nav><div className="top-actions"><button className="icon-button notification" aria-label="Notifications"><Bell/><i/></button><button className="access-button" onClick={()=>setShowAccess(true)}><Eye size={15}/> Viewing access</button><button className="profile-button"><span>FA</span><ChevronDown size={13}/></button></div></header>
+  {mobileOpen&&<div className="mobile-nav">{nav.map(n=><button key={n} onClick={()=>go(n)}>{n}<ArrowRight size={15}/></button>)}</div>}
+  <main className="main-content">
+   {demoNotice&&<div className="demo-banner"><span className="demo-dot"/><b>PROTOTYPE ENVIRONMENT</b><span>All fixtures, scores, participants, pool values and activity are simulated demonstration data.</span><button onClick={()=>setDemoNotice(false)} aria-label="Dismiss"><X size={14}/></button></div>}
+   {page==='Live Arena'&&<><div className="page-heading"><div><Eyebrow>THE MAIN EVENT / LIVE TRACKING</Eyebrow><h1>THE ARENA IS <em>ALIVE.</em></h1><p>Follow every event. Track every prediction. Watch the leaderboard change.</p></div><span className="live-chip"><i/> LIVE EXPERIENCE · DEMO</span></div>
+    <section className="cinema-hero"><div className="cinema-shade"/><div className="cinema-top"><span><Radio size={14}/> FUGO MAIN STADIUM</span><span>MATCHDAY 08 / DEMONSTRATION</span></div><div className="cinema-content"><div className="cinema-kicker">FEATURED LIVE ARENA</div><div className="cinema-league">{match.league}</div><MatchScore match={match}/><div className="cinema-status">{match.status==='LIVE'?'● MATCH IN PROGRESS':'◷ KICK-OFF AHEAD'} · SIMULATED MATCH STATE</div><div className="cinema-actions"><button className="gold-button" onClick={()=>setShowAccess(true)}><Eye size={15}/> Watch as spectator</button><button className="outline-button" onClick={()=>go('My Predictions')}><Ticket size={15}/> My entries</button></div></div><div className="cinema-bottom"><span><Activity size={15}/> MATCH TRACKER</span><span>DATA-DRIVEN COMPETITION THEATRE</span></div></section>
+    <div className="live-metrics"><div><small>PARTICIPANT POOL</small><b>{match.pool}</b><span>Accepted entries only</span></div><div><small>SPECTATORS</small><b>{match.viewers}</b><span>Demo audience count</span></div><div><small>ACTIVE ENTRIES</small><b>{match.status==='LIVE'?'2,184':'—'}</b><span>Illustrative count</span></div><div><small>FIXTURE STATUS</small><b className="gold-text">{match.status}</b><span>Demo match state</span></div></div>
+    <div className="live-layout"><section className="panel"><SectionTitle kicker="THE MATCH STORY" title="EVENT FEED" action={<span className="tiny-tag">SIMULATED</span>}/>{match.events.length?match.events.map((e,i)=><div className="event-row" key={i}><b>{e.time}</b><span className="event-symbol">{e.title.startsWith('GOAL')?'⚽':'Ⅱ'}</span><div><strong>{e.title}</strong><small>{e.detail}</small></div><span className="event-type">{e.title.startsWith('GOAL')?'GOAL':'BREAK'}</span></div>):<div className="empty-state"><Clock3/><b>Fixture awaiting kick-off</b><span>Match events will appear here when verified data is connected.</span></div>}</section>
+    <section className="panel"><SectionTitle kicker="WHO IS IN FRONT?" title="PREDICTION LEADERBOARD" action={<Trophy size={18} className="gold-text"/>}/><div className="filter-tabs">{[['all','All'],['lead','Leading'],['chase','Chasing'],['out','Eliminated']].map(([v,l])=><button key={v} className={filter===v?'active':''} onClick={()=>setFilter(v)}>{l}</button>)}</div>{filteredEntries.map((e,i)=><div className="leader-row" key={e.name}><span className="leader-no">0{i+1}</span><span className="avatar">{e.initials}</span><div className="leader-person"><b>{e.name}</b><small>{e.pick} · {e.stake}</small></div><span className={'leader-state '+e.kind}>{e.status}</span></div>)}</section></div>
+    <div className="two-panels"><section className="panel"><SectionTitle kicker="FIXTURE SELECTOR" title="OTHER ARENAS"/><div className="fixture-stack">{fixtures.map(matchCard)}</div></section><section className="panel"><SectionTitle kicker="FOLLOW THE MOMENT" title="PREDICTION RACE"/><div className="outcome-bars">{[['Arsenal victory',58,'LEADING'],['Draw',27,'CHASING'],['Chelsea victory',15,'CHASING']].map(([label,v,state])=><div className="outcome" key={label}><div><b>{label}</b><span>{state} · {v}%</span></div><div className="track"><i style={{width:v+'%'}}/></div></div>)}</div><p className="fine-print">Illustrative distribution only. These figures are not odds, probabilities or guaranteed payouts.</p><div className="verified-note"><ShieldCheck/> Real competition states must be calculated from verified match events and published market rules.</div></section></div>
+   </>}
+   {page==='Arena Home'&&<><div className="page-heading"><div><Eyebrow>WELCOME TO FUGO ARENA</Eyebrow><h1>FOOTBALL IS MORE THAN <em>90 MINUTES.</em></h1><p>Follow the fixtures, join the conversation and experience the competition.</p></div><button className="gold-button" onClick={()=>go('Live Arena')}>Enter live arena <ArrowRight size={15}/></button></div><section className="home-hero"><div className="home-hero-copy"><Eyebrow>THE GAME IS BIGGER IN HERE</Eyebrow><h2>EVERY SECOND.<br/><em>EVERY PREDICTION.</em></h2><p>One match. Thousands of predictions. One result that changes everything.</p><button className="gold-button" onClick={()=>go('Live Arena')}>Enter the main event <ArrowRight size={15}/></button></div></section><div className="live-metrics"><div><small>ACTIVE ARENAS</small><b>08</b><span>Illustrative slate</span></div><div><small>WATCHING NOW</small><b>12,450</b><span>Demo spectator count</span></div><div><small>DEMO PARTICIPANT POOL</small><b>₦18.7M</b><span>Accepted entries only</span></div><div><small>SETTLED CHAMPIONS</small><b>124</b><span>Demo records</span></div></div><SectionTitle kicker="THE LINE-UP" title="FEATURED ARENAS"/><div className="fixture-grid">{fixtures.map(matchCard)}</div><div className="feature-strip"><div><Crown/><Eyebrow>THE PERFECT-PREDICTION CHALLENGE</Eyebrow><h2>THE MEGA <em>JACKPOT.</em></h2><p>Follow the qualifying rules, track the rollover and see how the jackpot is accounted for.</p></div><button className="gold-button" onClick={()=>go('Mega Jackpot')}>Explore jackpot <ArrowRight size={15}/></button></div></>}
+   {page==='Arena Pools'&&<><div className="page-heading"><div><Eyebrow>OPEN BOOK / CLEAR RULES</Eyebrow><h1>THE POOL. <em>IN PLAIN SIGHT.</em></h1><p>Understand where accepted participant stakes go and how the proposed allocation works.</p></div></div><div className="pool-detail-grid"><section className="panel pool-big"><small>ILLUSTRATIVE PARTICIPANT POOL</small><strong>₦8,450,000</strong><span>Demo pool · Arsenal vs Chelsea</span><div className="allocation-bar"><i/><i/><i/><i/></div>{allocation.map(a=><div className="allocation-row" key={a.label}><span><i className={'dot '+a.tone}/>{a.label}</span><b>{a.value}%</b><strong>{a.amount}</strong></div>)}</section><section className="panel"><SectionTitle kicker="NON-NEGOTIABLE SEPARATION" title="TWO DIFFERENT FLOWS"/><div className="flow-card"><Eye/><div><b>Spectator viewing</b><p>Viewing access and any pay-to-watch revenue are separate transactions.</p></div><strong>SEPARATE</strong></div><div className="flow-card"><Ticket/><div><b>Participant entries</b><p>Only accepted participant stakes contribute to the participant pool.</p></div><strong>POOL</strong></div><div className="verified-note"><ShieldCheck/> Final allocation, fees and settlement must be disclosed and approved before real-money operation.</div></section></div><section className="panel rules-panel"><SectionTitle kicker="HOW THE MODEL WORKS" title="POOL RULES"/><div className="rule-grid"><div><b>01 / ENTRY</b><p>Only valid, accepted participant entries count towards the pool.</p></div><div><b>02 / ALLOCATION</b><p>The working proposal allocates the pool 70 / 10 / 10 / 10.</p></div><div><b>03 / WINNERS</b><p>The regular-winner allocation is shared according to the published winning-unit rules.</p></div><div><b>04 / SETTLEMENT</b><p>Final results, cancellations, refunds and payouts require an auditable settlement record.</p></div></div></section></>}
+   {page==='Mega Jackpot'&&<><div className="page-heading"><div><Eyebrow>THE PERFECT-PREDICTION CHALLENGE</Eyebrow><h1>ONE PERFECT RUN. <em>ONE BIG MOMENT.</em></h1><p>A separate jackpot experience with transparent qualifying and rollover rules.</p></div><span className="tiny-tag">CONCEPT PREVIEW</span></div><section className="jackpot-hero"><div className="jackpot-glow"/><Crown/><Eyebrow>FUGO ARENA / MEGA JACKPOT</Eyebrow><h2>THE PERFECT <em>PREDICTION.</em></h2><small>ILLUSTRATIVE ROLLOVER VALUE</small><strong>₦24,800,000</strong><p>Every qualifying fixture must be predicted correctly under the published jackpot rules.</p><span className="tiny-tag">SIMULATED VALUE — NOT A LIVE PRIZE</span></section><div className="rule-grid jackpot-rules"><div><b>01 / QUALIFY</b><p>Confirm the qualifying ticket and fixture requirements before entry.</p></div><div><b>02 / PREDICT</b><p>Submit selections before the stated market deadlines.</p></div><div><b>03 / VERIFY</b><p>Results are checked against approved, verifiable match data.</p></div><div><b>04 / ROLLOVER</b><p>The no-winner and rollover treatment must be published before launch.</p></div></div><div className="verified-note"><ShieldCheck/> Jackpot funding, eligibility, sharing, claims and expiry remain product decisions to finalise before launch.</div></>}
+   {page==='My Predictions'&&<><div className="page-heading"><div><Eyebrow>YOUR PARTICIPANT CENTRE</Eyebrow><h1>YOUR PICKS. <em>YOUR JOURNEY.</em></h1><p>Review your entries, selection status and competition history.</p></div><button className="gold-button" onClick={()=>go('Live Arena')}>Explore live arena <ArrowRight size={15}/></button></div><div className="live-metrics"><div><small>ACTIVE ENTRIES</small><b>03</b><span>Demo records</span></div><div><small>ILLUSTRATIVE STAKES</small><b>₦17,000</b><span>Not a real balance</span></div><div><small>SETTLED ENTRIES</small><b>08</b><span>Demo records</span></div><div><small>WALLET STATUS</small><b className="gold-text">PREVIEW</b><span>No wallet connected</span></div></div><section className="panel"><SectionTitle kicker="ENTRY HISTORY" title="YOUR PREDICTION TICKETS" action={<span className="tiny-tag">DEMO ACCOUNT</span>}/>{[{id:'FA-00184',fixture:'Arsenal vs Chelsea',pick:'Arsenal victory',stake:'₦10,000',status:'IN PLAY'},{id:'FA-00179',fixture:'Man City vs Liverpool',pick:'Man City victory',stake:'₦5,000',status:'PENDING'},{id:'FA-00152',fixture:'Real Madrid vs Barcelona',pick:'Real Madrid victory',stake:'₦2,000',status:'SETTLED'}].map(t=><div className="ticket-row" key={t.id}><Ticket/><div><b>{t.fixture}</b><small>{t.id} · {t.pick}</small></div><strong>{t.stake}</strong><span className="tiny-tag">{t.status}</span></div>)}</section><div className="verified-note"><ShieldCheck/> This is a UI demonstration. No wallet, deposits, withdrawals, stakes or payouts are active.</div></>}
+   {page==='Communities'&&<><div className="page-heading"><div><Eyebrow>YOUR PEOPLE. YOUR CLUB.</Eyebrow><h1>FIND YOUR <em>FOOTBALL TRIBE.</em></h1><p>Discover supporter communities and follow the rivalries that matter to you.</p></div></div><div className="community-toolbar"><label><Search size={16}/><input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Search football communities"/></label><span>{communities.length} featured groups</span></div><div className="community-grid">{communities.filter(c=>c.name.toLowerCase().includes(search.toLowerCase())).map(c=><div className="community-tile" key={c.name}><div className="community-emblem"><Users/></div><div className="eyebrow">{c.tag}</div><h3>{c.name}</h3><p>{c.members}</p><button className={joined.includes(c.name)?'outline-button':'gold-button'} onClick={()=>setJoined(old=>old.includes(c.name)?old.filter(x=>x!==c.name):[...old,c.name])}>{joined.includes(c.name)?<><CheckCircle2 size={14}/> Following</>:<>Follow community <ArrowRight size={14}/></>}</button></div>)}</div><div className="verified-note"><Users/> Community membership in this preview is local-only and is not connected to real accounts.</div></>}
+   <footer className="footer"><Brand/><span>© 2026 Fugo Arena · V2 frontend prototype</span><div><a href="#help"><CircleHelp size={14}/> Help centre</a><a href="#support"><Headphones size={14}/> Support</a></div></footer>
+  </main>{accessModal}
+ </div>;
 }
-
-function App() {
-  const [active, setActive] = useState('Arena Home');
-  const [mobileOpen, setMobileOpen] = useState(false);
-  const [showAccess, setShowAccess] = useState(false);
-  const [selectedMatch, setSelectedMatch] = useState(1);
-  const [showDemoNotice, setShowDemoNotice] = useState(true);
-
-  const currentMatch = matches.find(m => m.id === selectedMatch) || matches[0];
-
-  return (
-    <div className="app-shell">
-      <header className="topbar">
-        <button className="mobile-menu icon-button" aria-label="Open navigation" onClick={() => setMobileOpen(!mobileOpen)}>{mobileOpen ? <X/> : <Menu/>}</button>
-        <Brand />
-        <nav className="desktop-nav" aria-label="Main navigation">
-          {navItems.map(item => <button key={item} className={active === item ? 'nav-link active' : 'nav-link'} onClick={() => setActive(item)}>{item}</button>)}
-        </nav>
-        <div className="top-actions">
-          <button className="icon-button notification" aria-label="Notifications"><Bell size={18}/><i/></button>
-          <button className="access-button" onClick={() => setShowAccess(true)}><Eye size={16}/> Viewing access</button>
-          <button className="profile-button"><span>FA</span><ChevronDown size={14}/></button>
-        </div>
-      </header>
-
-      {mobileOpen && <div className="mobile-nav">{navItems.map(item => <button key={item} onClick={() => {setActive(item);setMobileOpen(false)}}>{item}<ArrowRight size={15}/></button>)}</div>}
-
-      <main className="main-content">
-        {showDemoNotice && <div className="demo-banner"><span className="demo-dot"/> <b>PROTOTYPE ENVIRONMENT</b><span>All fixtures, scores, pool values and activity shown here are simulated demonstration data.</span><button onClick={() => setShowDemoNotice(false)} aria-label="Dismiss notice"><X size={15}/></button></div>}
-
-        <section className="welcome-row">
-          <div><div className="eyebrow"><span className="eyebrow-line"/> THE GAME IS BIGGER IN HERE</div><h1>WELCOME TO THE <em>ARENA.</em></h1><p>Watch the competition unfold. Follow every move. Find your moment.</p></div>
-          <div className="welcome-actions"><button className="outline-button" onClick={() => setActive('Communities')}><Users size={16}/> Explore communities</button><button className="gold-button" onClick={() => setActive('Live Arena')}>Enter live arena <ArrowRight size={16}/></button></div>
-        </section>
-
-        <section className="hero-grid">
-          <div className="hero-panel">
-            <div className="hero-image-overlay"/>
-            <div className="hero-topline"><span><span className="live-pulse"/> FEATURED ARENA</span><span className="hero-kicker">MATCHDAY 08 / DEMO</span></div>
-            <div className="hero-copy"><div className="hero-label"><Flame size={14}/> THE MAIN EVENT</div><h2>EVERY SECOND.<br/><em>EVERY PREDICTION.</em></h2><p>One match. Thousands of predictions. One result that changes everything.</p><button className="gold-button" onClick={() => setActive('Live Arena')}>Watch the arena <ArrowRight size={16}/></button></div>
-            <div className="hero-bottom"><span><Activity size={15}/> MATCH TRACKER</span><span>REAL RESULTS DRIVE THE RACE <ArrowRight size={13}/></span></div>
-          </div>
-          <div className="spotlight-card">
-            <div className="spotlight-head"><span className="eyebrow">ARENA SPOTLIGHT</span><span className="tiny-tag">DEMO</span></div>
-            <div className="spotlight-icon"><Crown size={22}/></div><h3>THE MEGA<br/>JACKPOT</h3><p>Perfect predictions.<br/>A bigger moment.</p>
-            <div className="jackpot-value"><small>ILLUSTRATIVE JACKPOT</small><strong>₦24.8<span>M</span></strong></div>
-            <button className="text-button" onClick={() => setActive('Mega Jackpot')}>Explore jackpot <ArrowRight size={15}/></button>
-          </div>
-        </section>
-
-        <section className="stats-row">
-          <div className="stat-card"><div className="stat-icon"><Activity size={17}/></div><div><small>ACTIVE ARENAS</small><strong>08</strong><span>Across today's slate</span></div></div>
-          <div className="stat-card"><div className="stat-icon"><Users size={17}/></div><div><small>WATCHING NOW</small><strong>12,450</strong><span>Demo spectator count</span></div></div>
-          <div className="stat-card"><div className="stat-icon"><Wallet size={17}/></div><div><small>DEMO POOL VALUE</small><strong>₦18.7M</strong><span>Accepted entries only</span></div></div>
-          <div className="stat-card"><div className="stat-icon"><Trophy size={17}/></div><div><small>ARENA CHAMPIONS</small><strong>124</strong><span>Demo settled entries</span></div></div>
-        </section>
-
-        <section className="content-grid">
-          <div className="section-block matches-block">
-            <div className="section-heading"><div><div className="eyebrow">THE LINE-UP</div><h2>ARENAS IN PLAY <span>03</span></h2></div><button className="text-button" onClick={() => setActive('Live Arena')}>View all arenas <ArrowRight size={15}/></button></div>
-            <div className="match-list">
-              {matches.map(match => <button key={match.id} className={selectedMatch === match.id ? 'match-card selected' : 'match-card'} onClick={() => {setSelectedMatch(match.id);setActive('Live Arena')}}>
-                <div className="match-meta"><span>{match.comp}</span><span className={match.state === 'LIVE' ? 'status-live' : 'status-upcoming'}>{match.state === 'LIVE' && <i/>}{match.state} · {match.time}</span></div>
-                <div className="match-teams"><div className="team"><div className={'team-crest '+match.accent}>{match.home}</div><b>{match.homeName}</b></div><strong className="match-score">{match.score}</strong><div className="team away"><div className={'team-crest '+match.accent}>{match.away}</div><b>{match.awayName}</b></div></div>
-                <div className="match-foot"><span>DEMO POOL <b>{match.pool}</b></span><span className="match-arrow"><ArrowRight size={15}/></span></div>
-              </button>)}
-            </div>
-          </div>
-
-          <div className="section-block live-block">
-            <div className="section-heading"><div><div className="eyebrow">FOLLOW THE MOMENT</div><h2>LIVE ARENA <span className="live-word">● LIVE DEMO</span></h2></div><button className="icon-button more-button" aria-label="More options">•••</button></div>
-            <div className="live-match-card">
-              <div className="live-match-top"><span>{currentMatch.comp}</span><span>{currentMatch.time}</span></div>
-              <div className="live-score-row"><div className="live-team"><div className={'team-crest large '+currentMatch.accent}>{currentMatch.home}</div><b>{currentMatch.homeName}</b></div><div className="score-center"><strong>{currentMatch.score}</strong><small>{currentMatch.state === 'LIVE' ? 'MATCH IN PROGRESS' : 'KICK-OFF AHEAD'}</small></div><div className="live-team"><div className={'team-crest large '+currentMatch.accent}>{currentMatch.away}</div><b>{currentMatch.awayName}</b></div></div>
-              <div className="match-timeline"><span className="timeline-event goal">⚽ <b>GOAL</b> Arsenal</span><span className="timeline-line"/><span className="timeline-event">HALF TIME</span><span className="timeline-line"/><span className="timeline-event goal">⚽ <b>GOAL</b> Chelsea</span></div>
-            </div>
-            <div className="race-heading"><div><b>PREDICTION RACE</b><small>GROUPED BY OUTCOME</small></div><span className="demo-pill">ILLUSTRATIVE</span></div>
-            <div className="outcome-list">{outcomes.map((outcome, i) => <div className="outcome-row" key={outcome.name}><div className="outcome-number">0{i+1}</div><div className="outcome-info"><div><b>{outcome.name}</b><small>{outcome.sub}</small></div><span className={i === 0 ? 'outcome-state leading' : 'outcome-state'}>{outcome.state}</span><div className="outcome-track"><i style={{width: outcome.width+'%'}}/></div></div></div>)}</div>
-            <div className="live-footnote"><ShieldCheck size={15}/> Prediction status will be driven by verified match events and market rules.</div>
-          </div>
-        </section>
-
-        <section className="pool-section">
-          <div className="pool-intro"><div className="eyebrow">OPEN BOOK. CLEAR RULES.</div><h2>THE POOL.<br/><em>IN PLAIN SIGHT.</em></h2><p>Every accepted participant entry is accounted for. Spectator activity and viewing payments stay completely separate.</p><button className="text-button" onClick={() => setActive('Arena Pools')}>Explore pool mechanics <ArrowRight size={15}/></button></div>
-          <div className="pool-card"><div className="pool-card-top"><div><small>ILLUSTRATIVE PARTICIPANT POOL</small><strong>₦10,000,000</strong></div><span className="demo-pill">DEMO</span></div><div className="allocation-bar"><i/><i/><i/><i/></div><div className="allocation-list"><div><i className="dot gold-dot"/> <span>Regular winners</span><b>70%</b></div><div><i className="dot purple-dot"/> <span>Fugo Arena revenue</span><b>10%</b></div><div><i className="dot grey-dot"/> <span>Operating expenses</span><b>10%</b></div><div><i className="dot green-dot"/> <span>Mega Jackpot rollover</span><b>10%</b></div></div><div className="spectator-separation"><Eye size={16}/><div><b>SPECTATORS ARE NOT IN THE POOL</b><small>Viewing payments never increase participant stakes or prizes.</small></div><span>₦0</span></div></div>
-        </section>
-
-        <section className="bottom-grid">
-          <div className="community-card"><div className="community-art"><div className="community-orbit orbit-one"/><div className="community-orbit orbit-two"/><Users size={42}/></div><div><div className="eyebrow">YOUR PEOPLE. YOUR CLUB.</div><h3>FIND YOUR<br/><em>FOOTBALL TRIBE.</em></h3><p>Join supporter communities, follow rivalries and compete on the leaderboard.</p><button className="text-button" onClick={() => setActive('Communities')}>Explore communities <ArrowRight size={15}/></button></div></div>
-          <div className="access-card"><div className="access-card-icon"><Eye size={19}/></div><div className="eyebrow">SPECTATOR ACCESS</div><h3>THE FIRST TWO<br/>VISITS ARE ON US.</h3><p>Enjoy two free visits. Verify a card for your third free visit. From your fourth visit, choose to pay before watching.</p><button className="outline-button" onClick={() => setShowAccess(true)}>Understand viewing access <ArrowRight size={15}/></button></div>
-        </section>
-        <footer className="footer"><Brand/><span>© 2026 Fugo Arena · Prototype experience</span><div><a href="#help"><CircleHelp size={14}/> Help centre</a><a href="#support"><Headphones size={14}/> Support</a></div></footer>
-      </main>
-
-      {showAccess && <div className="modal-backdrop" role="presentation" onMouseDown={e => {if(e.target === e.currentTarget) setShowAccess(false)}}><div className="access-modal" role="dialog" aria-modal="true" aria-labelledby="access-title"><button className="modal-close icon-button" onClick={() => setShowAccess(false)} aria-label="Close"><X/></button><div className="modal-symbol"><Eye size={22}/></div><div className="eyebrow">SPECTATOR ACCESS POLICY</div><h2 id="access-title">WATCH ON<br/><em>YOUR TERMS.</em></h2><p>Your viewing access is separate from participant entries and competition pools.</p><div className="access-steps"><div><span>01</span><b>First visit</b><strong>FREE</strong></div><div><span>02</span><b>Second visit</b><strong>FREE</strong></div><div><span>03</span><b>Third visit</b><strong>FREE + CARD VERIFICATION</strong></div><div><span>04+</span><b>From your fourth visit</b><strong>CLICK TO PAY</strong></div></div><div className="modal-note"><ShieldCheck size={16}/> No automatic card charges. You choose to pay and see the price before every paid viewing session.</div><button className="gold-button full-button" onClick={() => setShowAccess(false)}>Got it</button></div></div>}
-    </div>
-  );
-}
-
 export default App;
