@@ -17,34 +17,50 @@
 | Jackpot | Perfect-prediction challenge with 10% rollover contribution | Working proposal |
 | Communities | Club and football-interest communities | Working direction |
 | Live streaming | Not assumed at launch | Current scope boundary |
-| Data source | Licensed/reliable supplier to be selected | To validate |
+| Data source | No provider selected; shortlist research added | To validate |
 
-## 8.2 Critical decisions still required
+## 8.2 New findings from deep research
+
+- A pool payout must use a fully defined eligible pool base, winning-stake denominator, precision rule and residual treatment.
+- The current 70/10/10/10 allocation is mathematically clear but does not establish business profitability.
+- The recommended calculation base for discussion is eligible pool stakes after valid refunds; this is not approved yet.
+- The Mega Jackpot should have a separate contribution and payout ledger, with confirmed balances distinguished from pending contributions and estimates.
+- Sportmonks, API-Football, Goalserve, Sportradar and Genius Sports are research candidates only. No provider has been selected or contracted.
+- Public provider coverage for a league does not guarantee complete event, correction or settlement coverage. A fixture-level proof-of-coverage test is required.
+- Pool liquidity, settlement accuracy, user comprehension and retention should be measured alongside stake volume.
+
+## 8.3 Critical decisions still required
 
 ### Pool rules
 - Define exact pool types and whether multi-fixture combinations are allowed.
-- Define stake units and payout calculation.
+- Decide whether allocation percentages apply before or after valid refunds.
+- Define proportional stake calculation and multiple-entry treatment.
 - Define entry caps and user limits.
 - Define cancellation, postponement, abandonment and void rules.
-- Define rounding and unclaimed payout treatment.
-- Confirm the basis on which the 70/10/10/10 allocation is calculated.
+- Define rounding and residual treatment.
+- Define no-winner treatment for the 70% allocation.
+- Define settlement correction and dispute windows.
 
 ### Mega Jackpot
 - Decide number of selections and fixture eligibility.
+- Define one market type or mixed markets.
+- Define entry price and number of entries per user.
 - Define the perfect-prediction condition.
 - Define single-winner and multiple-winner distribution.
-- Define rollover and no-winner treatment.
-- Define funding custody, reconciliation and prize claims.
+- Decide full rollover and whether a cap is needed.
+- Define void-round treatment, prize claims and unclaimed prize handling.
+- Define funding custody, reconciliation and prize ledger controls.
 
-### Regulatory and financial
-- Obtain written classification from the relevant regulator.
-- Confirm current licence, capital, guarantee, levy and reporting requirements.
-- Confirm territorial coverage.
-- Confirm tax treatment and payment-provider eligibility.
-- Confirm player-fund and jackpot safeguarding requirements.
+### Business model and growth
+- Confirm which costs are paid from the operating allocation.
+- Decide how payment processing fees, reversals and refunds affect the allocation base.
+- Build conservative, base and upside unit-economics scenarios.
+- Define minimum viable pool liquidity.
+- Prioritise first acquisition channels and audience segments.
+- Define launch gates for activation, retention, trust and settlement quality.
 
 ### Product and operations
-- Select sports-data supplier and settlement source.
+- Select sports-data supplier only after a coverage and correction test.
 - Define user verification and age controls.
 - Define support and disputes.
 - Define fraud/risk controls.
@@ -58,7 +74,11 @@
 - Define data retention and privacy controls.
 - Define production monitoring and recovery.
 
-## 8.3 Decision discipline
+## 8.4 Regulatory workstream status
+
+The regulatory document remains in the repository as a parked reference. It is not being expanded in the current deep-research cycle, in accordance with the current project direction.
+
+## 8.5 Decision discipline
 
 Any change to allocation percentages, minimum stake, jackpot funding, settlement source or user eligibility should be recorded with:
 - Date.
